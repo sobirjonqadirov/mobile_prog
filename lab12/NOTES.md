@@ -1,0 +1,8 @@
+﻿# Lab 12 — Part 1
+
+1. Both seeded runs returned the same three names in order. The unseeded runs differed. A fixed seed makes paging and tests repeatable.
+2. location.coordinates is nested, latitude is a number sent as text, and login.uuid identifies each person.
+3. Across 20 US, GB and NL profiles, the postcode types were int and String.
+4. With seed=lab12 and gender=female, the API returned 2 male, 1 female.
+5. The response gives no total, so Load more can request the next page but cannot predict the last one.
+
