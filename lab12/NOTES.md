@@ -10,3 +10,8 @@
 
 1. Latitude arrives as text. `as double` fails on a string, while `double.parse()` converts it.
 2. The app only needs `login.uuid`. Ignoring passwords and hashes keeps unnecessary sensitive fields out of the model and database.
+
+## Part 3
+
+1. Retry keeps the seed to recover the same list. Refresh changes the seed to load new people.
+2. The list response includes each person's details, so tapping a row can pass the Person directly.

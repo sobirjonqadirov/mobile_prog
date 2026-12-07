@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lab12/data/people_api.dart';
 import 'package:lab12/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Retry keeps the seed and displays the recovered list', (
+    tester,
+  ) async {
+    final seeds = <String?>[];
+    final api = PeopleApi(
+      client: MockClient((request) async {
+        seeds.add(request.url.queryParameters['seed']);
+        if (seeds.length == 1) {
+          return http.Response('{"error":"Try later"}', 200);
+        }
+        return http.Response(
+          '{"results":[],"info":{"seed":"lab12","page":1}}',
+          200,
+        );
+      }),
+    );
+    addTearDown(api.close);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      RepositoryProvider<PeopleApi>.value(
+        value: api,
+        child: const PeopleBookApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Try later'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(seeds, ['lab12', 'lab12']);
+    expect(find.text('Load more (0 shown)'), findsOneWidget);
   });
 }
