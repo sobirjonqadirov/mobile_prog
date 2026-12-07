@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lab12/data/people_api.dart';
+import 'package:lab12/data/settings_store.dart';
 import 'package:lab12/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('Retry keeps the seed and displays the recovered list', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsStore(await SharedPreferences.getInstance());
+    await settings.setSeed('lab12');
     final seeds = <String?>[];
     final api = PeopleApi(
       client: MockClient((request) async {
@@ -27,7 +32,7 @@ void main() {
     await tester.pumpWidget(
       RepositoryProvider<PeopleApi>.value(
         value: api,
-        child: const PeopleBookApp(),
+        child: PeopleBookApp(settings: settings),
       ),
     );
     await tester.pumpAndSettle();

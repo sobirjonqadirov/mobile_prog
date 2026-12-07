@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/people_api.dart';
+import '../data/settings_store.dart';
 import '../models/person.dart';
 
 sealed class PeopleState {
@@ -32,25 +34,40 @@ final class PeopleLoaded extends PeopleState {
 }
 
 class PeopleCubit extends Cubit<PeopleState> {
-  PeopleCubit(this._api) : super(const PeopleLoading());
+  PeopleCubit(this._api, this._settings) : super(const PeopleLoading());
 
   final PeopleApi _api;
-  String _seed = 'lab12';
+  final SettingsStore _settings;
   int _generation = 0;
 
   Future<void> load({String? seed}) async {
-    _seed = seed ?? _seed;
     final generation = ++_generation;
     emit(const PeopleLoading());
 
     try {
-      final result = await _api.getPeople(seed: _seed);
+      if (seed != null) {
+        await _settings.setSeed(seed);
+      }
+      final activeSeed = seed ?? await _settings.getOrCreateSeed();
+      if (isClosed || generation != _generation) return;
+      final result = await _api.getPeople(
+        seed: activeSeed,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
+      );
       if (isClosed || generation != _generation) return;
 
       emit(PeopleLoaded(result.people, seed: result.seed, page: result.page));
     } on ApiException catch (e) {
       if (isClosed || generation != _generation) return;
       emit(PeopleError(e.message));
+    } on PlatformException {
+      if (isClosed || generation != _generation) return;
+      emit(
+        const PeopleError(
+          'Could not read or save the list settings. Please try again.',
+        ),
+      );
     }
   }
 
@@ -76,6 +93,8 @@ class PeopleCubit extends Cubit<PeopleState> {
       final next = await _api.getPeople(
         seed: current.seed,
         page: current.page + 1,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
       );
       if (isClosed || generation != _generation) return;
 

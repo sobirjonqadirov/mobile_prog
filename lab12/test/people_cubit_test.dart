@@ -6,8 +6,18 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lab12/cubit/people_cubit.dart';
 import 'package:lab12/data/people_api.dart';
+import 'package:lab12/data/settings_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late SettingsStore settings;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = SettingsStore(await SharedPreferences.getInstance());
+    await settings.setSeed('lab12');
+  });
+
   blocTest<PeopleCubit, PeopleState>(
     'load emits loading, then the three people from the fixture',
     build: () {
@@ -22,7 +32,7 @@ void main() {
 
       final api = PeopleApi(client: client);
       addTearDown(api.close);
-      return PeopleCubit(api);
+      return PeopleCubit(api, settings);
     },
     act: (cubit) => cubit.load(),
     expect: () => [
