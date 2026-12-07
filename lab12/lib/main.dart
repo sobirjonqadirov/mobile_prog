@@ -2,21 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cubit/favourites_cubit.dart';
 import 'cubit/people_cubit.dart';
 import 'cubit/settings_cubit.dart';
+import 'data/favourites_db.dart';
 import 'data/people_api.dart';
 import 'data/settings_store.dart';
+import 'screens/favourites_screen.dart';
 import 'screens/people_screen.dart';
 import 'screens/settings_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  final favourites = await FavouritesDb.open();
   runApp(
     RepositoryProvider<PeopleApi>(
       create: (_) => PeopleApi(),
       dispose: (api) => api.close(),
-      child: PeopleBookApp(settings: SettingsStore(prefs)),
+      child: RepositoryProvider<FavouritesDb>(
+        create: (_) => favourites,
+        dispose: (db) => db.close(),
+        child: BlocProvider<FavouritesCubit>(
+          create: (context) =>
+              FavouritesCubit(context.read<FavouritesDb>())..reload(),
+          child: PeopleBookApp(settings: SettingsStore(prefs)),
+        ),
+      ),
     ),
   );
 }
@@ -51,8 +63,7 @@ class PeopleBookApp extends StatelessWidget {
             home: const PeopleScreen(),
             routes: {
               '/settings': (_) => const SettingsScreen(),
-              '/favourites': (_) =>
-                  Scaffold(appBar: AppBar(title: const Text('Favourites'))),
+              '/favourites': (_) => const FavouritesScreen(),
             },
           ),
         ),

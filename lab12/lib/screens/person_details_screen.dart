@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/person.dart';
+import '../widgets/favourite_star.dart';
 
 class PersonDetailsScreen extends StatelessWidget {
   const PersonDetailsScreen({super.key, required this.person});
@@ -19,7 +20,10 @@ class PersonDetailsScreen extends StatelessWidget {
       'Coordinates': '${person.latitude}, ${person.longitude}',
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Person details')),
+      appBar: AppBar(
+        title: const Text('Person details'),
+        actions: [FavouriteStar(person: person)],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
