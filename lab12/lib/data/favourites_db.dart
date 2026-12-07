@@ -17,7 +17,7 @@ class FavouritesDb {
     final database = await f.openDatabase(
       path ?? p.join(await f.getDatabasesPath(), 'people_book.db'),
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onCreate: (db, _) => db.execute('''
           CREATE TABLE favourites (
             uuid TEXT PRIMARY KEY NOT NULL,
@@ -36,9 +36,15 @@ class FavouritesDb {
             id_value TEXT,
             thumbnail TEXT NOT NULL,
             picture TEXT NOT NULL,
-            saved_at INTEGER NOT NULL
+            saved_at INTEGER NOT NULL,
+            note TEXT
           )
         '''),
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute('ALTER TABLE favourites ADD COLUMN note TEXT');
+          }
+        },
       ),
     );
     return FavouritesDb._(database);
@@ -101,6 +107,27 @@ class FavouritesDb {
 
   Future<void> remove(String uuid) async {
     await _db.delete(_table, where: 'uuid = ?', whereArgs: [uuid]);
+  }
+
+  Future<Map<String, String>> notes() async {
+    final rows = await _db.query(
+      _table,
+      columns: ['uuid', 'note'],
+      where: 'note IS NOT NULL',
+    );
+    return {
+      for (final row in rows) (row['uuid'] as String): row['note'] as String,
+    };
+  }
+
+  Future<void> updateNote(String uuid, String note) async {
+    final text = note.trim();
+    await _db.update(
+      _table,
+      {'note': text.isEmpty ? null : text},
+      where: 'uuid = ?',
+      whereArgs: [uuid],
+    );
   }
 
   Future<void> close() => _db.close();

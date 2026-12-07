@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/person.dart';
 import '../widgets/favourite_star.dart';
+import '../widgets/favourite_note.dart';
 
 class PersonDetailsScreen extends StatelessWidget {
   const PersonDetailsScreen({super.key, required this.person});
@@ -50,6 +51,7 @@ class PersonDetailsScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
+            FavouriteNote(uuid: person.uuid),
             for (final entry in details.entries)
               ListTile(
                 title: Text(entry.key),

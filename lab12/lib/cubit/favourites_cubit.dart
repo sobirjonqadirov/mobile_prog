@@ -17,10 +17,11 @@ final class FavouritesError extends FavouritesState {
 }
 
 final class FavouritesLoaded extends FavouritesState {
-  FavouritesLoaded(this.people, this.uuids, this.total);
+  FavouritesLoaded(this.people, this.uuids, this.total, this.notes);
   final List<Person> people;
   final Set<String> uuids;
   final int total;
+  final Map<String, String> notes;
 }
 
 class FavouritesCubit extends Cubit<FavouritesState> {
@@ -42,9 +43,15 @@ class FavouritesCubit extends Cubit<FavouritesState> {
         final all = await _db.all();
         final visible = filter.isEmpty ? all : await _db.search(filter);
         final count = await _db.count();
+        final notes = await _db.notes();
         if (!isClosed && filter == _query) {
           emit(
-            FavouritesLoaded(visible, all.map((p) => p.uuid).toSet(), count),
+            FavouritesLoaded(
+              visible,
+              all.map((p) => p.uuid).toSet(),
+              count,
+              notes,
+            ),
           );
         }
       } on DatabaseException {
@@ -68,6 +75,9 @@ class FavouritesCubit extends Cubit<FavouritesState> {
       await _db.add(person);
     }
   });
+
+  Future<void> updateNote(String uuid, String text) =>
+      _run(() => _db.updateNote(uuid, text));
 
   Future<void> remove(String uuid) => _run(() => _db.remove(uuid));
 }
