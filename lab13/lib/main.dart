@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 
+import 'demos/implicit_demo.dart';
+import 'demos/tween_demo.dart';
+
 void main() {
   timeDilation = 1.0;
   runApp(const MotionLabApp());
@@ -31,8 +34,8 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   static final demos = <Demo>[
-    Demo('1 · Tween', (_) => const DemoPlaceholder(title: '1 · Tween')),
-    Demo('4 · Implicit', (_) => const DemoPlaceholder(title: '4 · Implicit')),
+    Demo('1 · Tween', (_) => const TweenDemo()),
+    Demo('4 · Implicit', (_) => const ImplicitDemo()),
   ];
 
   @override
@@ -51,28 +54,6 @@ class HomeScreen extends StatelessWidget {
               },
             ),
         ],
-      ),
-    );
-  }
-}
-
-class DemoPlaceholder extends StatelessWidget {
-  const DemoPlaceholder({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'This demo will be implemented in Part 2.',
-            textAlign: TextAlign.center,
-          ),
-        ),
       ),
     );
   }
