@@ -29,6 +29,16 @@
 
 - Stop pauses the controller; the latest status can still say forward or reverse.
 
+## Part 4
+
+1. Duplicate tags cause "There are multiple heroes that share the same tag within a subtree." It appears when a route transition starts.
+
+2. The item is already removed from the data, but its row still needs to be drawn during the exit animation. The builder uses the saved item.
+
+3. `SharedAxisTransition` makes screens feel connected in order, so I would use it for onboarding. I would use `FadeThroughTransition` for Inbox and Starred tabs.
+
+- For the grid, I used `AnimatedGrid`, a `GlobalKey<AnimatedGridState>` and a two-column grid delegate. Adding and removing items still uses the same data and matching indexes.
+
 ## Tags
 
 Lab 13 uses a `lab13-` prefix because earlier labs use the same checkpoint names. For example, `lab13-p2-implicit` matches the handout's `p2-implicit`.
